@@ -1,0 +1,26 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que la etiqueta coincide con manifest.json
+        run: |
+          V=$(node -p "require('./manifest.json').version")
+          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != v$V"; exit 1; }
+      - name: Empaquetar
+        run: |
+          mkdir -p dist
+          zip -r "dist/orbit-$GITHUB_REF_NAME.zip" manifest.json background.js dashboard.html styles.css js icons LICENSE README.md PRIVACY.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

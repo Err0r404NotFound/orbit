@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit · Instagram Insights</title>
+  <link rel="icon" href="icons/icon48.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-name">Orbit<span>.</span></div>
+      <div class="brand-sub">cuaderno de seguidores</div>
+    </div>
+
+    <div class="conn" id="conn">
+      <span class="dot"></span><span class="conn-text">Comprobando sesión…</span>
+    </div>
+
+    <div class="top-controls">
+      <label class="select-wrap" title="Snapshot que se analiza">
+        <i data-icon="database" data-size="15"></i>
+        <select id="snapSelect"></select>
+      </label>
+      <label class="select-wrap" title="Snapshot con el que se compara">
+        <i data-icon="compare" data-size="15"></i>
+        <select id="compareSelect"></select>
+      </label>
+      <button class="icon-btn" id="deleteSnapBtn" title="Eliminar snapshot seleccionado"><i data-icon="trash" data-size="17"></i></button>
+      <button class="icon-btn" id="themeBtn" title="Cambiar tema"><i data-icon="sun" data-size="17"></i></button>
+      <button class="icon-btn" id="logsBtn" title="Diagnóstico y logs"><i data-icon="terminal" data-size="17"></i><span class="badge-dot hidden" id="logsDot"></span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="control card" id="control">
+      <div class="control-head">
+        <div>
+          <h1>Tu cuenta, sin adornos.</h1>
+          <p class="muted" id="lastScan">Aún no hay escaneos guardados.</p>
+          <p class="budget" id="budget"></p>
+        </div>
+        <div class="control-actions">
+          <button class="btn primary" id="scanBtn"><i data-icon="radar" data-size="17"></i><span>Iniciar escaneo</span></button>
+          <button class="btn" id="pauseBtn" hidden><i data-icon="pause" data-size="17"></i><span>Pausar</span></button>
+          <button class="btn ghost danger" id="cancelBtn" hidden><i data-icon="stop" data-size="16"></i><span>Cancelar</span></button>
+        </div>
+      </div>
+
+      <div class="progress-area" id="progressArea" hidden>
+        <div class="progress-meta">
+          <div class="phase" id="phaseLabel">Preparando…</div>
+          <div class="progress-stats">
+            <span id="progCount">0</span>
+            <span class="sep">·</span>
+            <span id="progEta">ETA —</span>
+            <span class="sep">·</span>
+            <span id="progReq">0 peticiones</span>
+            <span class="sep">·</span>
+            <span id="progNext"></span>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="phase-steps">
+          <div class="pstep" data-phase="followers"><span></span>Seguidores <b id="pFollowers">0</b></div>
+          <div class="pstep" data-phase="following"><span></span>Seguidos <b id="pFollowing">0</b></div>
+          <div class="pstep" data-phase="verify"><span></span>Verificación <b id="pVerify">—</b></div>
+          <div class="pstep" data-phase="done"><span></span>Snapshot</div>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="alert" role="alert">
+        <div class="alert-icon"><i data-icon="alert" data-size="20"></i></div>
+        <div class="alert-body">
+          <div class="alert-title" id="alertTitle"></div>
+          <div class="alert-msg" id="alertMsg"></div>
+        </div>
+        <div class="alert-actions" id="alertActions"></div>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="charts">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>Composición</h2>
+            <p class="muted">Pulsa una fila para ver esas cuentas</p>
+          </div>
+        </div>
+        <div class="donut-layout">
+          <div class="chart-box donut-box">
+            <canvas id="donut"></canvas>
+            <div class="donut-center">
+              <div class="donut-value" id="donutValue">0%</div>
+              <div class="donut-label">reciprocidad</div>
+            </div>
+            <div class="chart-tip" id="donutTip"></div>
+          </div>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="card chart-card wide">
+        <div class="card-head">
+          <div>
+            <h2>Historial</h2>
+            <p class="muted">Líneas: seguidores y seguidos. Barras: altas y bajas.</p>
+          </div>
+          <div class="legend inline" id="lineLegend"></div>
+        </div>
+        <div class="chart-box line-box">
+          <canvas id="line"></canvas>
+          <div class="chart-tip" id="lineTip"></div>
+          <div class="chart-empty hidden" id="lineEmpty"><i data-icon="activity" data-size="22"></i>Necesitas al menos 2 escaneos para ver la evolución.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card explorer">
+      <div class="tabs" id="tabs" role="tablist"></div>
+
+      <div class="toolbar">
+        <label class="search">
+          <i data-icon="search" data-size="16"></i>
+          <input id="search" type="search" placeholder="Buscar por @usuario o nombre…  ( / )" autocomplete="off">
+        </label>
+        <div class="chips" id="chips">
+          <button class="chip active" data-filter="all">Todas</button>
+          <button class="chip" data-filter="public"><i data-icon="globe" data-size="13"></i>Públicas</button>
+          <button class="chip" data-filter="private"><i data-icon="lock" data-size="13"></i>Privadas</button>
+          <button class="chip" data-filter="verified"><i data-icon="badge-check" data-size="13"></i>Verificadas</button>
+          <button class="chip" data-filter="nopic"><i data-icon="ghost" data-size="13"></i>Sin foto</button>
+        </div>
+        <label class="select-wrap small">
+          <select id="sort">
+            <option value="recent">Más recientes</option>
+            <option value="oldest">Más antiguos</option>
+            <option value="alpha">Alfabético (A–Z)</option>
+            <option value="alpha-desc">Alfabético (Z–A)</option>
+            <option value="private">Privadas primero</option>
+            <option value="public">Públicas primero</option>
+          </select>
+        </label>
+        <div class="export">
+          <button class="btn small" id="exportCsv"><i data-icon="download" data-size="15"></i>CSV</button>
+          <button class="btn small" id="exportJson"><i data-icon="file" data-size="15"></i>JSON</button>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="listCount">0 cuentas</span>
+        <span class="muted" id="listHint"></span>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div id="sentinel"></div>
+      <div class="empty hidden" id="empty">
+        <div class="empty-icon"><i data-icon="sparkles" data-size="28"></i></div>
+        <h3 id="emptyTitle">Nada por aquí</h3>
+        <p class="muted" id="emptyMsg"></p>
+      </div>
+    </section>
+
+    <footer class="foot muted">
+      Orbit funciona 100% en local y no envía datos a ningún servidor. Proyecto no oficial, sin relación con Instagram ni Meta. Úsalo con moderación: la automatización puede ir contra sus Condiciones de uso. <span id="storageUsage"></span>
+    </footer>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2><i data-icon="terminal" data-size="17"></i> Diagnóstico</h2>
+        <p class="muted">Peticiones, tiempos de respuesta y estado de la API</p>
+      </div>
+      <button class="icon-btn" id="closeDrawer"><i data-icon="x" data-size="17"></i></button>
+    </div>
+    <div class="diag-stats">
+      <div><span>Peticiones</span><b id="dReq">0</b></div>
+      <div><span>Errores</span><b id="dErr">0</b></div>
+      <div><span>Media</span><b id="dAvg">— ms</b></div>
+      <div><span>Último HTTP</span><b id="dLast">—</b></div>
+    </div>
+    <div class="drawer-tools">
+      <label class="toggle"><input type="checkbox" id="onlyErrors"> Solo errores</label>
+      <button class="btn small ghost" id="clearLogs"><i data-icon="trash" data-size="14"></i>Limpiar</button>
+    </div>
+    <div class="logs" id="logs"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

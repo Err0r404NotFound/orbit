@@ -1,0 +1,36 @@
+name: Reportar un error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "⚠️ No incluyas nombres de usuario, IDs ni capturas con datos reales."
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó
+      description: Qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: "1. Pulso Iniciar escaneo\n2. ..."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs del panel de diagnóstico (anonimizados)
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador y versión
+      placeholder: Chrome 131, Brave 1.73, Edge 131…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Orbit
+      placeholder: "1.1.0"

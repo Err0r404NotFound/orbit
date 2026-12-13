@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxis JavaScript
+        run: for f in background.js js/*.js; do node --check "$f"; done
+      - name: Validar manifest
+        run: |
+          node -e "
+            const m = JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'));
+            if (m.manifest_version !== 3) throw new Error('manifest_version debe ser 3');
+            if (!/^\d+\.\d+\.\d+$/.test(m.version)) throw new Error('versión inválida');
+            console.log('manifest OK', m.version);
+          "

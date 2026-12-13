@@ -1,0 +1,21 @@
+name: Proponer una mejora
+description: Una idea para Orbit
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: La propuesta no aumenta la velocidad de escaneo ni desactiva las protecciones contra bloqueos.
+          required: true

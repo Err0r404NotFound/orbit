@@ -1,0 +1,22 @@
+# Builds y paquetes
+dist/
+*.zip
+*.crx
+*.pem
+
+# Datos exportados desde la extensión (pueden contener datos personales)
+orbit-*.csv
+orbit-*.json
+exports/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Herramientas
+node_modules/
+.claude/
